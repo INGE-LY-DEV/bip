@@ -1,6 +1,6 @@
 {
   "name": "bip",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Petit assistant de tâches pour Mac",
   "main": "src/amorce.js",
   "scripts": {

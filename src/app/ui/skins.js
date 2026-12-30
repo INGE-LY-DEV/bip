@@ -155,6 +155,32 @@ window.SKINS = {
         </g>
       </g>
     </g>`
+  },
+  ver: {
+    nom: 'Siroco, le ver des sables',
+    svg: `
+    <path d="M12 214q8-18 28-18 20-14 48-12 30-2 48 12 20 0 28 18z" fill="#E9C27E"/>
+    <g class="upper">
+      <path class="tail" d="M140 206q22-2 24-22 1-10 9-12 4 24-9 36-10 8-24 6z" fill="#C98A48"/>
+      <g class="arm r"><path d="M124 146Q146 156 168 137" fill="none" stroke="#C98A48" stroke-width="13" stroke-linecap="round"/>${SIGN}<circle cx="170" cy="136" r="9" fill="#DDA562"/></g>
+      <g><ellipse cx="88" cy="192" rx="52" ry="20" fill="#C98A48"/><ellipse cx="88" cy="186" rx="50" ry="19" fill="#DDA562"/><ellipse cx="88" cy="172" rx="47" ry="19" fill="#C98A48"/><ellipse cx="88" cy="166" rx="46" ry="18" fill="#DDA562"/><ellipse cx="88" cy="152" rx="44" ry="19" fill="#C98A48"/><ellipse cx="88" cy="146" rx="43" ry="18" fill="#DDA562"/>
+      <path d="M66 190q22 9 44 0M68 170q20 8 40 0M70 151q18 7 36 0" fill="none" stroke="#F3D29B" stroke-width="7" stroke-linecap="round"/></g>
+      <g class="arm l"><path d="M50 146Q36 154 32 168" fill="none" stroke="#C98A48" stroke-width="13" stroke-linecap="round"/><circle cx="31" cy="172" r="9" fill="#DDA562"/></g>
+      <path d="M44 126q44 24 88 0l3 13q-47 25-94 0z" fill="#7A4FA3"/><path d="M58 139l-16 27 17-3 7 10 8-28z" fill="#653D8C"/>
+      <g class="head">
+        <ellipse cx="88" cy="84" rx="55" ry="52" fill="#DDA562"/>
+        <path d="M44 53q44-22 88 0" fill="none" stroke="#C98A48" stroke-width="5" stroke-linecap="round"/>
+        <g class="antenna"><path d="M35 66Q88 34 141 66" fill="none" stroke="#5A3A26" stroke-width="9"/><g stroke="#5A3A26" stroke-width="5"><circle cx="66" cy="48" r="17" fill="#7FD0D8"/><circle cx="110" cy="48" r="17" fill="#7FD0D8"/></g><path d="M56 45q4-8 11-8M100 45q4-8 11-8" stroke="#E4FAFB" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+        <g class="face">
+          <g class="eyes-open"><circle cx="68" cy="84" r="11" fill="#fff"/><circle cx="108" cy="84" r="11" fill="#fff"/><circle cx="70" cy="85" r="6" fill="#33263B"/><circle cx="106" cy="85" r="6" fill="#33263B"/><circle cx="68" cy="82" r="2" fill="#fff"/><circle cx="104" cy="82" r="2" fill="#fff"/></g>
+          ${eyesClosed(68, 108, 84, '#33263B', 9)}
+          <ellipse cx="50" cy="102" rx="7" ry="4.500" fill="#F08A6B" opacity=".8"/><ellipse cx="126" cy="102" rx="7" ry="4.500" fill="#F08A6B" opacity=".8"/>
+          <g class="mouth"><path d="M62 101q26 8 52 0-2 24-26 24t-26-24z" fill="#6B2B2B"/><path d="M75 119q13-9 26 0-5 6-13 6t-13-6z" fill="#F08A7E"/><path d="M78 104h9.500v8q0 2-2 2h-5.500q-2 0-2-2zM88.500 104H98v8q0 2-2 2h-5.500q-2 0-2-2z" fill="#fff"/></g>
+        </g>
+      </g>
+    </g>
+    <g class="leg l"><path d="M28 214q4-16 20-15 14-2 22 6 12 0 16 9z" fill="#F3D29B"/></g>
+    <g class="leg r"><path d="M84 214q6-12 20-11 10-8 24-3 14 0 20 14z" fill="#F3D29B"/></g>`
   }
 };
 window.skinSVG = id => `<svg viewBox="0 0 210 220" aria-hidden="true"><g class="rig">${SKINS[id].svg}</g></svg>`;
