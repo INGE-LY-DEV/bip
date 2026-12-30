@@ -10,5 +10,6 @@ compte Apple Developer. Pour l'autoriser :
   - descends jusqu'à la section Sécurité et clique sur « Ouvrir quand même » ;
   - confirme avec ton mot de passe. C'est à faire une seule fois.
 
-Clique sur le personnage pour ouvrir ta liste. Fais-le glisser pour le déplacer.
+Clique sur le personnage pour ouvrir ta liste, double-clique pour dicter une tâche.
+Fais-le glisser pour le déplacer.
 Tes tâches restent sur ton Mac, rien n'est envoyé sur internet.

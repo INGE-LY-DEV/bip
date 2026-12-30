@@ -59,14 +59,19 @@ if (synthese) $('#ecouter').onclick = lireTaches; else $('#ecouter').hidden = tr
 const btn = $('#dicter');
 btn.hidden = !stock.micro;
 btn.onclick = () => dicter();
-let arretMicro = null, ouvrier = null, repos;
+let arretMicro = null, ouvrier = null, repos, preparation = false;
 
+async function micropret() {
+  if (!await stock.modelePresent()) return void informer('La dictée se fait sur ton Mac. Premier usage : 250 Mo à télécharger.', 'Télécharger', telechargerModele);
+  if (!await stock.micro()) return void informer('Bip n’a pas accès au micro.', 'Ouvrir les réglages', () => stock.reglagesMicro());
+  return true;
+}
 async function dicter() {
   if (arretMicro) return arretMicro();
   if (occupe && $('#ecouter').getAttribute('aria-pressed') === 'true') finLecture();
-  if (btn.disabled || occupe) return;
-  if (!await stock.modelePresent()) return informer('La dictée se fait sur ton Mac. Premier usage : 250 Mo à télécharger.', 'Télécharger', telechargerModele);
-  if (!await stock.micro()) return informer('Bip n’a pas accès au micro.', 'Ouvrir les réglages', () => stock.reglagesMicro());
+  if (btn.disabled || occupe || preparation) return;
+  preparation = true;
+  try { if (!await micropret()) return; } finally { preparation = false; }
   occupe = true; arreter(); btn.setAttribute('aria-pressed', true); perso.classList.add('ecoute');
   informer('Je t’écoute…');
   let son;

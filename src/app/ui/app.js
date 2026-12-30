@@ -270,8 +270,19 @@ perso.onpointermove = e => {
 perso.onpointerup = perso.onpointercancel = e => {
   if (!prise) return;
   const { bouge } = prise; prise = null; perso.classList.remove('drag');
-  if (bouge) lancer(); else if (e.type === 'pointerup') basculerCarte();
+  if (bouge) lancer(); else if (e.type === 'pointerup') clicPerso();
 };
+// Un clic ouvre ou ferme la liste, un double-clic ouvre le micro, un clic pendant l'écoute la termine.
+let dernierClic = 0, fermeture;
+function clicPerso() {
+  const t = performance.now(), double = t - dernierClic < 350;
+  clearTimeout(fermeture);
+  if (arretMicro) { dernierClic = 0; return arretMicro(); }
+  dernierClic = double ? 0 : t;
+  if (double) { basculerCarte(true); if (stock.micro) dicter(); }
+  else if (ouvert()) fermeture = setTimeout(() => basculerCarte(false), 350); // laisse le temps au second clic
+  else basculerCarte(true);
+}
 perso.onpointerenter = () => { survol = true; if (!ouvert() && !prise && !perso.dataset.mood) humeur('salut', 1100); };
 perso.onpointerleave = () => { survol = false; };
 
