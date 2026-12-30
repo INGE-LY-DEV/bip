@@ -1,0 +1,14 @@
+BIP, ton petit assistant de tâches
+
+1. Fais glisser Bip dans le dossier Applications.
+2. Ouvre Bip depuis Applications.
+
+macOS bloque la première ouverture, car l'app n'est pas signée avec un
+compte Apple Developer. Pour l'autoriser :
+  - ferme le message d'alerte ;
+  - ouvre Réglages Système > Confidentialité et sécurité ;
+  - descends jusqu'à la section Sécurité et clique sur « Ouvrir quand même » ;
+  - confirme avec ton mot de passe. C'est à faire une seule fois.
+
+Clique sur le personnage pour ouvrir ta liste. Fais-le glisser pour le déplacer.
+Tes tâches restent sur ton Mac, rien n'est envoyé sur internet.

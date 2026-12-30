@@ -1,0 +1,29 @@
+# Chaque changement de "version" dans package.json, poussé sur main, publie une version :
+# les DMG et le fichier bip-maj.json que les apps installées récupèrent toutes seules.
+name: Publier
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: publier
+jobs:
+  publier:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: v
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(node -p 'require("./package.json").version'); echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "faire=non" >> "$GITHUB_OUTPUT"; else echo "faire=oui" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.faire == 'oui'
+        run: |
+          npm ci --ignore-scripts
+          node build/vendor.js
+          node build/maj.js
+          bash build/mac.sh
+      - if: steps.v.outputs.faire == 'oui'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "v${{ steps.v.outputs.v }}" dist/*.dmg dist/*.zip dist/bip-maj.json --title "Bip ${{ steps.v.outputs.v }}" --notes-file build/Lisez-moi.txt
