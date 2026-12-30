@@ -28,7 +28,7 @@ async function verifierMaj(manuel) {
 function relancer() { app.relaunch(); app.quit(); }
 
 if (!app.requestSingleInstanceLock()) app.quit();
-const SKINS = { robot: 'Bip, le petit robot', mina: 'Mina, façon manga', chat: 'Moka, le chat' };
+const SKINS = { robot: 'Bip, le petit robot', mina: 'Mina, façon manga', chat: 'Moka, le chat', loup: 'Loustic, le loup malin', oiseau: 'Turbo, l’oiseau coureur' };
 let win, tray, etat = null;
 const fichier = () => path.join(app.getPath('userData'), 'taches.json');
 

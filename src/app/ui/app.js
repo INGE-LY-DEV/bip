@@ -242,7 +242,7 @@ function lancer() { if (!tourne) { tourne = true; dernierT = performance.now(); 
 function image(t) {
   const dt = Math.min(.05, (t - dernierT) / 1000); dernierT = t;
   if (cible !== null) {
-    const pas = 62 * dt;
+    const pas = (SKINS[etat.skin].vitesse || 62) * dt;
     if (Math.abs(cible - x) <= pas) { x = cible; regarder(0); arreter(); } else x += Math.sign(cible - x) * pas;
   }
   if (chute) {

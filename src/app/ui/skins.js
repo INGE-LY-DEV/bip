@@ -104,6 +104,57 @@ window.SKINS = {
         <path d="M22 88l18 3M22 102l18-3M154 88l-18 3M154 102l-18-3" stroke="#FFF3DF" stroke-width="2.500" stroke-linecap="round"/>
       </g>
     </g>`
+  },
+  loup: {
+    nom: 'Loustic, le loup malin',
+    svg: `
+    <path class="tail" d="M66 184C40 196 14 182 12 150c10 6 14 4 18-4 12 16 20 26 42 24z" fill="#5C6B8A"/><path class="tail" d="M12 150c10 6 14 4 18-4 5 8 9 13 13 17-12 6-24 2-31-13z" fill="#EEF1F6"/>
+    <g class="leg l"><rect x="60" y="176" width="22" height="36" rx="10" fill="#5C6B8A"/><rect x="55" y="200" width="30" height="14" rx="7" fill="#EEF1F6"/></g>
+    <g class="leg r"><rect x="94" y="176" width="22" height="36" rx="10" fill="#5C6B8A"/><rect x="91" y="200" width="30" height="14" rx="7" fill="#EEF1F6"/></g>
+    <g class="upper">
+      <g class="arm r"><path d="M116 142Q144 156 166 138" fill="none" stroke="#C94F3D" stroke-width="16" stroke-linecap="round"/>${SIGN}<circle cx="170" cy="136" r="10" fill="#7B8BAB"/></g>
+      <path d="M62 128q26-12 52 0 12 8 12 32v22q0 8-8 8H58q-8 0-8-8v-22q0-24 12-32z" fill="#D95F4B"/>
+      <path d="M88 124v66" stroke="#A63E2F" stroke-width="3"/><path d="M60 164h18v14H60zM98 164h18v14H98z" fill="#C04A39"/>
+      <path d="M77 134v16M99 134v16" stroke="#FFF3DF" stroke-width="3" stroke-linecap="round"/>
+      <g class="arm l"><path d="M60 142Q46 152 44 166" fill="none" stroke="#C94F3D" stroke-width="16" stroke-linecap="round"/><circle cx="43" cy="172" r="10" fill="#7B8BAB"/></g>
+      <g class="head">
+        <path d="M38 74 30 16q0-5 5-3l34 27zM138 74l8-58q0-5-5-3l-34 27z" fill="#5C6B8A"/><path d="M43 52l-4-26 18 16zM133 52l4-26-18 16z" fill="#F2B8B0"/>
+        <path d="M88 34c30 0 48 14 52 38l16 14-14 4 8 14-18 1c-8 13-24 23-44 25-20-2-36-12-44-25l-18-1 8-14-14-4 16-14c4-24 22-38 52-38z" fill="#7B8BAB"/>
+        <path d="M82 36h12l-2 24q-4 5-8 0z" fill="#5C6B8A"/>
+        <g class="face">
+          <path d="M88 82c16-2 34 0 40 12-6 18-22 32-40 34-18-2-34-16-40-34 6-12 24-14 40-12z" fill="#EEF1F6"/>
+          <g class="eyes-open"><path d="M52 74q12-5 24 6-2 11-12 11T52 74zM124 74q-12-5-24 6 2 11 12 11t12-17z" fill="#FFF6D8"/><circle cx="66" cy="82" r="5" fill="#2A3048"/><circle cx="110" cy="82" r="5" fill="#2A3048"/><circle cx="64.500" cy="80" r="1.700" fill="#fff"/><circle cx="108.500" cy="80" r="1.700" fill="#fff"/></g>
+          ${eyesClosed(64, 112, 82, '#2A3048', 8)}
+          <path d="M50 68q12-5 26 5M126 58q-12-4-25 7" fill="none" stroke="#3B4663" stroke-width="5" stroke-linecap="round"/>
+          <path d="M79 91q9-4 18 0-1 9-9 11-8-2-9-11z" fill="#2A3048"/>
+          <path class="mouth" d="M74 110q18 9 33-6" fill="none" stroke="#2A3048" stroke-width="3.500" stroke-linecap="round"/><path d="M97 111l3.500 6 3-9z" fill="#fff" stroke="#2A3048" stroke-width="1.500" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </g>`
+  },
+  oiseau: {
+    nom: 'Turbo, l’oiseau coureur', vitesse: 230,
+    svg: `
+    <g class="leg l"><path d="M76 170v28" stroke="#E08A2B" stroke-width="7" stroke-linecap="round"/><path d="M58 205q0-11 12-11h12q5 0 5 6v8H58z" fill="#2F6FD0"/><rect x="56" y="207" width="32" height="7" rx="3.500" fill="#fff"/><path d="M68 199l5 5M74 197l5 5" stroke="#fff" stroke-width="2"/></g>
+    <g class="leg r"><path d="M102 170v28" stroke="#E08A2B" stroke-width="7" stroke-linecap="round"/><path d="M118 205q0-11-12-11H96q-5 0-5 6v8h27z" fill="#2F6FD0"/><rect x="90" y="207" width="32" height="7" rx="3.500" fill="#fff"/><path d="M108 199l-5 5M102 197l-5 5" stroke="#fff" stroke-width="2"/></g>
+    <g class="upper">
+      <path class="tail" d="M50 150 18 138l16 18-20 4 26 12z" fill="#D8452F"/>
+      <g class="arm r"><path d="M124 132Q146 150 168 134" fill="none" stroke="#D8452F" stroke-width="17" stroke-linecap="round"/>${SIGN}<path d="M160 128q12-6 20 4-2 12-14 12z" fill="#F0654A"/></g>
+      <ellipse cx="88" cy="118" rx="54" ry="60" fill="#F0654A"/>
+      <path d="M88 122c22 0 36 12 36 28s-16 28-36 28-36-12-36-28 14-28 36-28z" fill="#FFE3B8"/>
+      <g class="arm l"><path d="M44 116q-20 14-18 40 20-2 32-20z" fill="#D8452F"/></g>
+      <g class="head">
+        <g class="antenna"><path d="M84 60Q74 38 60 40q12 4 14 22zM90 58q0-24-10-32 18 6 18 32zM96 60q8-18 22-18-12 6-14 20z" fill="#D8452F"/></g>
+        <path d="M39 90q49-20 98 0l-2-13q-47-20-94 0z" fill="#fff"/><path d="M42 82q46-19 92 0" stroke="#2F6FD0" stroke-width="4" fill="none"/>
+        <path d="M41 82 22 74l4 12-12 6 26-2z" fill="#fff"/>
+        <g class="face">
+          <g class="eyes-open"><ellipse cx="70" cy="104" rx="12" ry="13" fill="#fff"/><ellipse cx="106" cy="104" rx="12" ry="13" fill="#fff"/><circle cx="73" cy="105" r="6.500" fill="#33263B"/><circle cx="103" cy="105" r="6.500" fill="#33263B"/><circle cx="71" cy="102" r="2.200" fill="#fff"/><circle cx="101" cy="102" r="2.200" fill="#fff"/></g>
+          ${eyesClosed(70, 106, 104, '#33263B', 9)}
+          <path d="M76 116q12-7 24 0-3 7-12 9-9-2-12-9z" fill="#FFB52E"/><path class="mouth" d="M80 121q8 5 16 0-2 9-8 9t-8-9z" fill="#E08A2B"/>
+          <ellipse cx="55" cy="117" rx="6" ry="4" fill="#FFB9A3"/><ellipse cx="121" cy="117" rx="6" ry="4" fill="#FFB9A3"/>
+        </g>
+      </g>
+    </g>`
   }
 };
 window.skinSVG = id => `<svg viewBox="0 0 210 220" aria-hidden="true"><g class="rig">${SKINS[id].svg}</g></svg>`;
