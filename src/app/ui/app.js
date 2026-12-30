@@ -11,9 +11,9 @@ const CLE = 'bip-taches';
 const stock = window.bip || {                  // hors de l'app (aperçu web) : stockage du navigateur
   lire: async () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } },
   ecrire: e => { try { localStorage.setItem(CLE, JSON.stringify(e)); } catch {} },
-  clics() {}, surCommande() {}, focus() {}
+  clics() {}, surCommande() {}, focus() {}, versEcran() {}, cadre: async () => null
 };
-let etat = { taches: [], skin: 'robot', pause: false };
+let etat = { taches: [], skin: 'robot', pause: false, place: { mode: 'sol', h: 0 } };
 const enCours = () => etat.taches.filter(t => !t.fait);
 const sauver = () => stock.ecrire(etat);
 
@@ -178,7 +178,7 @@ function boule(r) {
 }
 function confettis(n) {
   if (calme) return;
-  const r = perso.getBoundingClientRect(), cx = r.left + L * .42, cy = r.top + 50;
+  const r = perso.getBoundingClientRect(), cx = r.left + L * .42, cy = etat.place.mode === 'plafond' ? r.bottom - 50 : r.top + 50;
   for (let i = 0; i < n; i++) {
     const c = poser('conf', cx, cy);
     c.style.background = pioche(['#FF7B5F', '#2BA899', '#FFC93C', '#5B8DEF', '#E86AA6']);
@@ -204,18 +204,26 @@ function dire(t) {
 
 /* --- Promenade --- */
 let occupe = false; // Bip écoute ou parle : il reste sur place
-let x = 0, y = 0, vy = 0, cible = null, dernierT = 0, tourne = false, survol = false, prise = null, prochain;
+let x = 0, y = 0, vy = 0, chute = false, cible = null, dernierT = 0, tourne = false, survol = false, prise = null, prochain;
+const cadreWeb = () => ({ x: 0, y: 0, width: innerWidth, height: innerHeight });
+let cadre = cadreWeb(); // zone de l'écran couverte par la fenêtre
 const ouvert = () => !carte.classList.contains('ferme');
 function placer() {
   perso.style.transform = `translate3d(${x}px,${-y}px,0)`;
-  const s = borne(1 - y / 500, .4, 1);
-  ombre.style.transform = `translate3d(${x}px,0,0) scale(${s})`;
+  ombre.style.transform = `translate3d(${x}px,0,0) scale(${borne(1 - y / 500, .4, 1)})`;
+  $('#nuage').style.transform = `translate3d(${x}px,${-y + 22}px,0)`;
   const w = bulle.offsetWidth, gauche = x + 14 - w;
-  bulle.style.transform = `translate3d(${gauche > 6 ? gauche : Math.min(x + L + 2, innerWidth - w - 6)}px,${-y - 96}px,0)`;
+  bulle.style.transform = `translate3d(${gauche > 6 ? gauche : Math.min(x + L + 2, innerWidth - w - 6)}px,${-y - (etat.place.mode === 'plafond' ? 50 : 96)}px,0)`;
 }
 function placerCarte() {
   const g = borne(x + L * .42 - 178, 12, Math.max(12, innerWidth - 368));
   carte.style.left = g + 'px'; carte.style.setProperty('--ox', x + L * .42 - g + 'px');
+  // Au-dessus du personnage s'il y a la place, sinon en dessous.
+  const dessus = innerHeight - y - H, bas = dessus < 380 && y > dessus;
+  carte.style.top = bas ? innerHeight - y + 14 + 'px' : 'auto';
+  carte.style.bottom = bas ? 'auto' : y + H + 14 + 'px';
+  carte.style.maxHeight = Math.min(440, (bas ? y : dessus) - 24) + 'px';
+  carte.style.setProperty('--oy', bas ? '0%' : '100%');
 }
 const regarder = d => perso.style.setProperty('--look', d);
 function arreter() { cible = null; perso.classList.remove('marche'); planifier(); }
@@ -224,7 +232,7 @@ function planifier(ms = 2500 + Math.random() * 5500) {
   prochain = setTimeout(partir, ms);
 }
 function partir() {
-  if (etat.pause || calme || ouvert() || occupe || survol || prise || y > 0 || perso.dataset.mood) return planifier();
+  if (etat.pause || calme || ouvert() || occupe || survol || prise || chute || perso.dataset.mood) return planifier();
   const max = innerWidth - L;
   let d; do { d = Math.random() * max; } while (Math.abs(d - x) < Math.min(120, max / 3));
   cible = borne(d, x - 700, x + 700);
@@ -237,12 +245,12 @@ function image(t) {
     const pas = 62 * dt;
     if (Math.abs(cible - x) <= pas) { x = cible; regarder(0); arreter(); } else x += Math.sign(cible - x) * pas;
   }
-  if (!prise && y > 0) {
+  if (chute) {
     vy -= 2600 * dt; y = Math.max(0, y + vy * dt);
-    if (!y) { vy = 0; humeur('hop', 550); if (ouvert()) placerCarte(); }
+    if (!y) { vy = 0; chute = false; humeur('hop', 550); if (ouvert()) placerCarte(); }
   }
   placer(); verifierClics();
-  if (cible !== null || (!prise && y > 0)) requestAnimationFrame(image); else tourne = false;
+  if (cible !== null || chute) requestAnimationFrame(image); else tourne = false;
 }
 
 /* --- Ouverture, glisser, clics traversants --- */
@@ -258,19 +266,22 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && ouvert()) basculerC
 perso.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculerCarte(); } };
 perso.onpointerdown = e => {
   if (e.button) return;
-  perso.setPointerCapture(e.pointerId); prise = { px: e.clientX, py: e.clientY, x, y, bouge: false }; arreter();
+  perso.setPointerCapture(e.pointerId); chute = false; arreter();
+  prise = { px: e.screenX, py: e.screenY, gx: cadre.x + x, gy: cadre.y + cadre.height - H - y, bouge: false };
 };
 perso.onpointermove = e => {
   if (!prise) return;
-  const dx = e.clientX - prise.px, dy = prise.py - e.clientY;
+  const dx = e.screenX - prise.px, dy = e.screenY - prise.py;
   if (!prise.bouge && Math.hypot(dx, dy) < 6) return;
   if (!prise.bouge) { prise.bouge = true; perso.classList.add('drag'); if (ouvert()) basculerCarte(false); }
-  x = borne(prise.x + dx, 0, innerWidth - L); y = borne(prise.y + dy, 0, innerHeight - H); vy = 0; placer();
+  // Le curseur sort de cet écran : la fenêtre le suit sur l'autre.
+  if (e.screenX < cadre.x || e.screenX >= cadre.x + cadre.width || e.screenY < cadre.y || e.screenY >= cadre.y + cadre.height) stock.versEcran({ x: e.screenX, y: e.screenY });
+  prise.dx = dx; prise.dy = dy; suivre();
 };
 perso.onpointerup = perso.onpointercancel = e => {
   if (!prise) return;
   const { bouge } = prise; prise = null; perso.classList.remove('drag');
-  if (bouge) lancer(); else if (e.type === 'pointerup') clicPerso();
+  if (bouge) lacher(); else if (e.type === 'pointerup') clicPerso();
 };
 // Un clic ouvre ou ferme la liste, un double-clic ouvre le micro, un clic pendant l'écoute la termine.
 let dernierClic = 0, fermeture;
@@ -283,22 +294,48 @@ function clicPerso() {
   else if (ouvert()) fermeture = setTimeout(() => basculerCarte(false), 350); // laisse le temps au second clic
   else basculerCarte(true);
 }
-perso.onpointerenter = () => { survol = true; if (!ouvert() && !prise && !perso.dataset.mood) humeur('salut', 1100); };
-perso.onpointerleave = () => { survol = false; };
+perso.onpointerenter = () => { if (!ouvert() && !prise && !perso.dataset.mood) humeur('salut', 1100); };
 
 let souris = null, solide = false;
 function verifierClics() {
   const cibleHit = souris && document.elementFromPoint(souris[0], souris[1])?.closest('[data-hit]');
+  survol = cibleHit === perso;
   const s = !!(prise || cibleHit);
   if (s !== solide) { solide = s; stock.clics(s); }
 }
 addEventListener('mousemove', e => { souris = [e.clientX, e.clientY]; verifierClics(); });
 document.addEventListener('mouseleave', () => { souris = null; verifierClics(); });
-addEventListener('resize', () => { x = borne(x, 0, Math.max(0, innerWidth - L)); arreter(); placer(); if (ouvert()) placerCarte(); });
+addEventListener('resize', () => { if (!window.bip) cadre = cadreWeb(); if (prise?.bouge) suivre(); else reposer(); });
+
+/* --- Place : au sol, sur un nuage à la hauteur voulue, ou au plafond --- */
+function suivre() {
+  x = borne(prise.gx + prise.dx - cadre.x, 0, Math.max(0, cadre.width - L));
+  y = borne(cadre.y + cadre.height - H - prise.gy - prise.dy, 0, Math.max(0, cadre.height - H));
+  vy = 0; mode(y > cadre.height - H - 70 ? 'plafond' : 'sol'); placer();
+}
+function mode(m) { etat.place.mode = m; document.body.dataset.mode = m; }
+function lacher() {
+  const max = Math.max(1, innerHeight - H);
+  if (y > max - 70) { installer('plafond'); dire(pioche(['Je vois tout d’ici !', 'La tête en bas !'])); }
+  else if (y > 110) installer('nuage', y / max);
+  else { mode('sol'); etat.place.h = 0; chute = y > 0; sauver(); if (chute) lancer(); }
+}
+function installer(m, h = 0) {
+  etat.place = { mode: m, h }; chute = false; sauver(); reposer(); humeur('hop', 550);
+}
+function reposer() {
+  mode(etat.place.mode); arreter();
+  const max = Math.max(0, innerHeight - H);
+  x = borne(x, 0, Math.max(0, innerWidth - L));
+  if (!chute) y = etat.place.mode === 'plafond' ? max : etat.place.mode === 'nuage' ? borne(etat.place.h * max, 0, max) : 0;
+  placer(); if (ouvert()) placerCarte();
+}
 
 stock.surCommande((c, v) => {
   if (c === 'ouvrir') basculerCarte(true);
   if (c === 'skin') { habiller(v); sauver(); humeur('salut', 1100); }
+  if (c === 'cadre') { cadre = v; etat.ecran = v.id; if (prise?.bouge) suivre(); else reposer(); sauver(); }
+  if (c === 'place') installer(v);
   if (c === 'lire') lireTaches();
   if (c === 'dicter') dicter();
   if (c === 'telechargement') jauge(v);
@@ -308,7 +345,7 @@ stock.surCommande((c, v) => {
 
 (async () => {
   const lu = await stock.lire();
-  if (lu && Array.isArray(lu.taches)) etat = { ...etat, ...lu };
+  if (lu && Array.isArray(lu.taches)) etat = { ...etat, ...lu, place: { ...etat.place, ...lu.place } };
   for (const id in SKINS) {
     const b = document.createElement('button');
     b.className = 'skin'; b.dataset.skin = id; b.title = SKINS[id].nom; b.setAttribute('aria-label', SKINS[id].nom);
@@ -316,5 +353,6 @@ stock.surCommande((c, v) => {
     $('#skins').append(b);
   }
   habiller(etat.skin); rendre(); carte.inert = true;
-  x = Math.max(0, innerWidth * .6 - L / 2); placer(); planifier(1500); stock.pret?.();
+  cadre = await stock.cadre?.() || cadreWeb();
+  x = Math.max(0, innerWidth * .6 - L / 2); reposer(); planifier(1500); stock.pret?.();
 })();

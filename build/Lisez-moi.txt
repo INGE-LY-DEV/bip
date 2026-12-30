@@ -11,5 +11,5 @@ compte Apple Developer. Pour l'autoriser :
   - confirme avec ton mot de passe. C'est à faire une seule fois.
 
 Clique sur le personnage pour ouvrir ta liste, double-clique pour dicter une tâche.
-Fais-le glisser pour le déplacer.
+Fais-le glisser où tu veux : plus haut, au plafond ou sur un autre écran.
 Tes tâches restent sur ton Mac, rien n'est envoyé sur internet.

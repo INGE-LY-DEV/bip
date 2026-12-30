@@ -46,14 +46,24 @@ function ecrire(e) {
   fs.renameSync(tmp, fichier());
 }
 
-// La fenêtre est une bande transparente en bas de l'écran ; les clics la traversent hors du personnage et de la liste.
+// La fenêtre, transparente, couvre un écran entier (sans la barre des menus ni le Dock) ; les clics la traversent hors du personnage et de la liste.
 function cadre() {
-  const a = screen.getPrimaryDisplay().workArea, h = Math.min(a.height, 660);
-  return { x: a.x, y: a.y + a.height - h, width: a.width, height: h };
+  const d = screen.getAllDisplays().find(d => d.id === etat?.ecran) || screen.getPrimaryDisplay();
+  return { ...d.workArea, id: d.id };
+}
+function changerEcran(id) {
+  etat = { taches: [], ...etat, ecran: id };
+  replacer();
+}
+function replacer() {
+  if (!win) return;
+  const { id, ...b } = cadre();
+  win.setBounds(b); commande('cadre', { ...b, id }); menus();
 }
 function creer() {
+  const { id, ...bornes } = cadre();
   win = new BrowserWindow({
-    ...cadre(), title: 'Bip', frame: false, transparent: true, hasShadow: false, resizable: false, movable: false,
+    ...bornes, title: 'Bip', frame: false, transparent: true, hasShadow: false, resizable: false, movable: false,
     minimizable: false, maximizable: false, fullscreenable: false, show: false, backgroundColor: '#00000000',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true }
   });
@@ -71,13 +81,19 @@ function ouvrir() { if (win) { win.show(); commande('ouvrir'); } }
 
 function menus() {
   const n = etat ? etat.taches.filter(t => !t.fait).length : 0;
-  const skin = etat?.skin || 'robot';
+  const skin = etat?.skin || 'robot', ecrans = screen.getAllDisplays();
   const communs = [
     { label: 'Ouvrir mes tâches', click: ouvrir },
     { label: 'Dicter une tâche', click: () => { ouvrir(); commande('dicter'); } },
     { label: 'Lire mes tâches', click: () => commande('lire') },
     { type: 'separator' },
     { label: 'Apparence', submenu: Object.entries(SKINS).map(([id, label]) => ({ label, type: 'radio', checked: id === skin, click: () => commande('skin', id) })) },
+    { label: 'Position', submenu: [
+      { label: 'Au sol', type: 'radio', checked: etat?.place?.mode !== 'plafond' && etat?.place?.mode !== 'nuage', click: () => commande('place', 'sol') },
+      { label: 'Au plafond', type: 'radio', checked: etat?.place?.mode === 'plafond', click: () => commande('place', 'plafond') },
+      ...(etat?.place?.mode === 'nuage' ? [{ label: 'Sur son nuage', type: 'radio', checked: true }] : [])
+    ] },
+    ...(ecrans.length > 1 ? [{ label: 'Écran', submenu: ecrans.map((d, i) => ({ label: d.label || `Écran ${i + 1}`, type: 'radio', checked: d.id === cadre().id, click: () => changerEcran(d.id) })) }] : []),
     { label: 'Rester sur place', type: 'checkbox', checked: !!etat?.pause, click: i => commande('pause', i.checked) },
     { type: 'separator' },
     majInfo.etat === 'prete' ? { label: `Redémarrer pour passer à la version ${majInfo.version}`, click: relancer }
@@ -117,12 +133,17 @@ app.whenReady().then(() => {
   ipcMain.handle('lire', () => etat);
   ipcMain.on('ecrire', (_, e) => { etat = e; ecrire(e); menus(); });
   ipcMain.on('clics', (_, s) => win?.setIgnoreMouseEvents(!s, { forward: true }));
+  ipcMain.handle('cadre', cadre);
+  ipcMain.on('versEcran', (_, p) => {
+    const d = screen.getDisplayNearestPoint({ x: Math.round(p.x), y: Math.round(p.y) });
+    if (d.id !== cadre().id) changerEcran(d.id);
+  });
   ipcMain.on('focus', () => win?.focus());
   const img = nativeImage.createFromPath(path.join(__dirname, 'trayTemplate.png'));
   img.setTemplateImage(true);
   tray = new Tray(img);
   menus(); creer();
-  for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(ev, () => win?.setBounds(cadre()));
+  for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(ev, replacer);
 });
 app.on('activate', ouvrir);
 app.on('second-instance', ouvrir);

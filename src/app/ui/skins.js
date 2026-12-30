@@ -3,13 +3,13 @@
 const SIGN = `
   <g class="sign">
     <line x1="170" y1="150" x2="170" y2="66" stroke="#9A6B3F" stroke-width="5" stroke-linecap="round"/>
-    <g class="note">
+    <g class="droit"><g class="note">
       <rect class="n3" x="143" y="17" width="58" height="56" rx="3"/>
       <rect class="n2" x="141" y="15" width="58" height="56" rx="3"/>
       <path class="n1" d="M139 15a3 3 0 0 1 3-3h54a3 3 0 0 1 3 3v40L186 69h-44a3 3 0 0 1-3-3z"/>
       <path class="fold" d="M199 55 186 69v-10a4 4 0 0 1 4-4z"/>
       <text class="count" x="168" y="52" text-anchor="middle"></text>
-    </g>
+    </g></g>
   </g>`;
 
 const eyesClosed = (l, r, y, c, w = 6) => `
